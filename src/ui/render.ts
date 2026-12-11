@@ -54,7 +54,7 @@ export const STAGE_LABEL = {
   key: 'Đang tìm tone…',
   chroma: 'Đang nghe hợp âm…',
   chords: 'Đang nghe hợp âm…',
-  sections: 'Đang chia đoạn…',
+  sections: 'Đang xếp ô nhịp…',
 } as const;
 export type ProgressStage = keyof typeof STAGE_LABEL;
 
@@ -119,9 +119,9 @@ export function renderResult(
     capoRow.append(h('label', { class: 'toggle' }, cb, ' Hiện hợp âm thật'));
   }
 
-  const sections = d.sections.map(sec => h('section', { class: 'sec' },
-    h('h3', {}, sec.label),
-    h('div', { class: 'grid' }, ...sec.bars.map(b => {
+  const grid = h('section', { class: 'sheet' }, ...d.rows.map(row => h('div', { class: 'line' },
+    h('span', { class: 'time' }, row.time),
+    h('div', { class: 'grid' }, ...row.bars.map(b => {
       const cell = h('div', { class: b.labels.length > 1 ? 'bar split' : 'bar', 'data-bar': String(b.index) });
       b.labels.forEach((l, i) => {
         const c = h('span', { class: ['chord', b.uncertain[i] ? 'unsure' : '', l.length > 3 ? 'long' : ''].filter(Boolean).join(' ') }, l);
@@ -129,7 +129,7 @@ export function renderResult(
         cell.append(c);
       });
       return cell;
-    }))));
+    })))));
 
   const copyButton = button('Chép', hl.onCopy);
   root.replaceChildren(h('main', { class: 'screen result' },
@@ -142,7 +142,7 @@ export function renderResult(
       button('Về tone gốc', hl.onResetTranspose)),
     capoRow,
     h('p', { class: 'headerline' }, h('strong', {}, d.headerLine)),
-    ...sections,
+    grid,
     h('div', { class: 'row wrap actions' },
       button('Tải .txt', hl.onDownload), copyButton, button('Phân tích bài khác', hl.onAnother))));
   return { copyButton };

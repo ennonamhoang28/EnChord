@@ -8,12 +8,10 @@ export function toText(r: AnalysisResult, s: ViewState, title: string): string {
     const real = s.showSounding ? ' (đang ghi hợp âm thật)' : '';
     lines.push(`Capo ${s.capo} · bấm thế ${d.shapeKeySymbol}${real}`);
   }
-  for (const sec of d.sections) {
-    lines.push('', `[${sec.label}]`);
-    for (let i = 0; i < sec.bars.length; i += 4) {
-      const row = sec.bars.slice(i, i + 4).map(b => b.labels.map(l => `[${l}]`).join(' '));
-      lines.push(`| ${row.join(' | ')} |`);
-    }
+  lines.push('');
+  for (const row of d.rows) {
+    const cells = row.bars.map(b => b.labels.map(l => `[${l}]`).join(' '));
+    lines.push(`${row.time}  | ${cells.join(' | ')} |`);
   }
   return lines.join('\n') + '\n';
 }

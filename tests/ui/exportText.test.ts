@@ -10,11 +10,8 @@ test('export text', () => {
 Tone: Si giáng trưởng (Bb) | Tempo: 92 BPM | Nhịp: 4/4
 Capo 3 · bấm thế G
 
-[Đoạn 1]
-| [G] | [C] | [D] | [Em] |
-
-[Điệp khúc]
-| [C] | [D] [G] |
+0:00  | [G] | [C] | [D] | [Em] |
+0:08  | [C] | [D] [G] |
 `);
 });
 
@@ -25,9 +22,8 @@ test('export without capo, null bpm, wraps at 4 bars', () => {
 `T
 Tone: Si giáng trưởng (Bb) | Tempo: – | Nhịp: 4/4
 
-[A]
-| [Bb] | [Eb] | [F] | [Gm] |
-| [–] |
+0:00  | [Bb] | [Eb] | [F] | [Gm] |
+0:08  | [–] |
 `);
 });
 
@@ -45,11 +41,8 @@ test('export with capo and real chords says so on the capo line', () => {
 Tone: Si giáng trưởng (Bb) | Tempo: 92 BPM | Nhịp: 4/4
 Capo 3 · bấm thế G (đang ghi hợp âm thật)
 
-[Đoạn 1]
-| [Bb] | [Eb] | [F] | [Gm] |
-
-[Điệp khúc]
-| [Eb] | [F] [Bb] |
+0:00  | [Bb] | [Eb] | [F] | [Gm] |
+0:08  | [Eb] | [F] [Bb] |
 `);
 });
 
@@ -64,11 +57,12 @@ test('negative transpose + capo in a flat key: screen and .txt agree', () => {
   const d = buildDisplay(R, s);
   expect(d.keyName).toBe('La trưởng (A)');
   expect(d.headerLine).toBe('Tone A · Capo 2 · bấm thế G');
-  const labels = d.sections.map(sec => sec.bars.map(b => b.labels));
+  const labels = d.rows.map(row => row.bars.map(b => b.labels));
   expect(labels).toEqual([[['G'], ['C'], ['D'], ['Em']], [['C'], ['D', 'G']]]);
   const txt = toText(R, s, 'T');
   expect(txt).toContain('Tone: La trưởng (A) |');
   expect(txt).toContain('\nCapo 2 · bấm thế G\n');
-  const barLines = txt.split('\n').filter(l => l.startsWith('|'));
-  expect(barLines).toEqual(labels.map(sec => `| ${sec.map(b => b.map(l => `[${l}]`).join(' ')).join(' | ')} |`));
+  const barLines = txt.split('\n').filter(l => /^\d+:\d\d  \|/.test(l));
+  expect(barLines).toEqual(d.rows.map((row, k) =>
+    `${row.time}  | ${labels[k].map(b => b.map(l => `[${l}]`).join(' ')).join(' | ')} |`));
 });

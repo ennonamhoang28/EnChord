@@ -11,7 +11,10 @@ export function setTranspose(s: ViewState, t: number): ViewState {
 }
 
 export interface DisplayBar { index: number; start: number; end: number; labels: string[]; uncertain: boolean[] }
-export interface DisplaySection { label: string; bars: DisplayBar[] }
+/** One line of the grid: up to 4 bars, labelled with the first bar's start time. */
+export interface DisplayRow { time: string; bars: DisplayBar[] }
+
+const BARS_PER_ROW = 4;
 export interface DisplayModel {
   headerLine: string;
   /** Key symbol of the capo shape key (e.g. 'G'), or null without capo. */
@@ -21,7 +24,8 @@ export interface DisplayModel {
   bpmText: string;
   meter: Meter;
   capoOptions: CapoOption[];
-  sections: DisplaySection[];
+  bars: DisplayBar[];
+  rows: DisplayRow[];
 }
 
 export function buildDisplay(r: AnalysisResult, s: ViewState): DisplayModel {
@@ -35,17 +39,19 @@ export function buildDisplay(r: AnalysisResult, s: ViewState): DisplayModel {
   const allSounding = r.sections.flatMap(sec =>
     sec.bars.flatMap(b => b.chords.map(c => transposeChord(c.chord, s.transpose))));
 
-  let index = 0;
-  const sections = r.sections.map(sec => ({
-    label: sec.label,
-    bars: sec.bars.map(b => ({
-      index: index++,
-      start: b.start,
-      end: b.end,
-      labels: b.chords.map(c => chordSymbol(transposeChord(c.chord, shift), spellKey)),
-      uncertain: b.chords.map(c => c.uncertain),
-    })),
+  // Sections are not shown: guessing them from audio was unreliable, so the song is one grid.
+  const bars = r.sections.flatMap(sec => sec.bars).map((b, index) => ({
+    index,
+    start: b.start,
+    end: b.end,
+    labels: b.chords.map(c => chordSymbol(transposeChord(c.chord, shift), spellKey)),
+    uncertain: b.chords.map(c => c.uncertain),
   }));
+  const rows: DisplayRow[] = [];
+  for (let i = 0; i < bars.length; i += BARS_PER_ROW) {
+    const rowBars = bars.slice(i, i + BARS_PER_ROW);
+    rows.push({ time: formatTime(rowBars[0].start), bars: rowBars });
+  }
 
   const headerLine = capo !== null
     ? `Tone ${keySymbol(soundingKey)} · Capo ${capo} · bấm thế ${keySymbol(shapeKey)}`
@@ -59,12 +65,13 @@ export function buildDisplay(r: AnalysisResult, s: ViewState): DisplayModel {
     bpmText: r.bpm === null ? '–' : `${r.bpm} BPM`,
     meter: r.meter,
     capoOptions: suggestCapo(allSounding, soundingKey),
-    sections,
+    bars,
+    rows,
   };
 }
 
 export function findBarAt(d: DisplayModel, t: number): number {
-  const bars = d.sections.flatMap(sec => sec.bars);
+  const bars = d.bars;
   let lo = 0;
   let hi = bars.length - 1;
   while (lo <= hi) {
@@ -79,7 +86,7 @@ export function findBarAt(d: DisplayModel, t: number): number {
 
 /** Bar timings never change with transpose/capo, so build the lookup once per result. */
 export function makeBarLocator(d: DisplayModel): (t: number) => number {
-  const bars = d.sections.flatMap(sec => sec.bars);
+  const bars = d.bars;
   return t => {
     let lo = 0;
     let hi = bars.length - 1;
@@ -95,8 +102,7 @@ export function makeBarLocator(d: DisplayModel): (t: number) => number {
 }
 
 export function findBarStart(d: DisplayModel, index: number): number | null {
-  for (const s of d.sections) for (const b of s.bars) if (b.index === index) return b.start;
-  return null;
+  return d.bars[index]?.start ?? null;
 }
 
 export function formatTime(sec: number): string {
