@@ -73,3 +73,30 @@ export function findBarAt(d: DisplayModel, t: number): number {
   }
   return -1;
 }
+
+/** Bar timings never change with transpose/capo, so build the lookup once per result. */
+export function makeBarLocator(d: DisplayModel): (t: number) => number {
+  const bars = d.sections.flatMap(sec => sec.bars);
+  return t => {
+    let lo = 0;
+    let hi = bars.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const b = bars[mid];
+      if (t < b.start) hi = mid - 1;
+      else if (t >= b.end) lo = mid + 1;
+      else return b.index;
+    }
+    return -1;
+  };
+}
+
+export function findBarStart(d: DisplayModel, index: number): number | null {
+  for (const s of d.sections) for (const b of s.bars) if (b.index === index) return b.start;
+  return null;
+}
+
+export function formatTime(sec: number): string {
+  const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}

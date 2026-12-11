@@ -53,7 +53,19 @@ progress { width: 100%; height: 14px; accent-color: var(--accent); }
 .chord.long { font-size: 24px; }
 .chord sup { position: absolute; top: -2px; right: -1px; font-size: 12px; font-weight: 700; line-height: 1; color: var(--fg); }
 @media (min-width: 600px) { .chord { font-size: 30px; } .chord.long { font-size: 28px; } }
-.actions { margin-top: 24px; padding-bottom: 96px; } /* space for the Task 8 player bar */
+.actions { margin-top: 24px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .bar.split { flex-direction: column; gap: 0; }
 .bar.split .chord + .chord { border-top: 1px solid var(--line); width: 100%; text-align: center; }
 .bar .chord { letter-spacing: -0.02em; }
+.playerbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--card); border-top: 1px solid var(--line);
+}
+.playerbar .play { min-width: 48px; }
+.playerbar input[type=range] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+.ptime { font-variant-numeric: tabular-nums; font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar { cursor: pointer; }
+.bar.current { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.bar.current .chord sup { color: var(--accent-fg); }
+.bar.current.split .chord + .chord { border-top-color: var(--accent-fg); }

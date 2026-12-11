@@ -43,3 +43,23 @@ describe('viewModel', () => {
     expect(findBarAt(d, -1)).toBe(-1);
   });
 });
+
+import { formatTime, makeBarLocator, findBarStart } from '../../src/ui/viewModel';
+describe('player helpers', () => {
+  test('formatTime', () => {
+    expect(formatTime(0)).toBe('0:00');
+    expect(formatTime(65.9)).toBe('1:05');
+    expect(formatTime(NaN)).toBe('0:00');
+  });
+  test('locator matches findBarAt and findBarStart', () => {
+    const d = buildDisplay(R, INITIAL_VIEW);
+    const loc = makeBarLocator(d);
+    const bars = d.sections.flatMap(s => s.bars);
+    for (const b of bars) {
+      expect(loc(b.start)).toBe(b.index);
+      expect(findBarStart(d, b.index)).toBe(b.start);
+    }
+    expect(loc(-1)).toBe(-1);
+    expect(loc(1e6)).toBe(-1);
+  });
+});
