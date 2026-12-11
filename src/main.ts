@@ -1,7 +1,7 @@
 import './ui/styles.css';
 import type { Stage } from './analysis/pipeline';
 import { AnalysisError, type AnalysisErrorCode, type AnalysisResult } from './analysis/types';
-import { checkFileSize, decodeToMono } from './audio/decode';
+import { checkFileSize, checkMetadataDuration, decodeToMono } from './audio/decode';
 import { toText } from './ui/exportText';
 import { renderError, renderHome, renderProgress, renderResult } from './ui/render';
 import { createPlayer, type Player } from './ui/player';
@@ -26,7 +26,16 @@ let lastUserScroll = 0;
 window.addEventListener('wheel', () => { lastUserScroll = Date.now(); }, { passive: true });
 window.addEventListener('touchmove', () => { lastUserScroll = Date.now(); }, { passive: true });
 
-function stopWorker() { worker?.terminate(); worker = null; }
+// If the worker goes silent (e.g. iOS kills it without an 'error' event), give up after this long.
+const WORKER_SILENCE_MS = 90_000;
+let watchdog: ReturnType<typeof setTimeout> | undefined;
+
+function stopWorker() {
+  clearTimeout(watchdog);
+  watchdog = undefined;
+  worker?.terminate();
+  worker = null;
+}
 
 function destroyPlayer() {
   player?.destroy();
@@ -132,17 +141,26 @@ async function start(file: File) {
   try {
     checkFileSize(file.size);
     prog.update('decode', 0.02);
+    await checkMetadataDuration(file); // reject long files before the memory-heavy decode
     const samples = await decodeToMono(file);
     prog.update('decode', 0.1);
     const w = new Worker(new URL('./analysis/worker.ts', import.meta.url), { type: 'module' });
     worker = w;
+    const armWatchdog = () => {
+      clearTimeout(watchdog);
+      watchdog = setTimeout(() => { if (worker === w) showError('failed'); }, WORKER_SILENCE_MS);
+    };
     w.onmessage = (e: MessageEvent<WorkerOut>) => {
+      if (worker !== w) return;
+      armWatchdog();
       const m = e.data;
       if (m.type === 'progress') prog.update(m.stage, 0.1 + 0.9 * m.fraction);
       else if (m.type === 'done') { result = m.result; stopWorker(); startPlayer(file); showResult(); }
       else showError(m.code);
     };
-    w.onerror = () => showError('failed');
+    w.onerror = () => { if (worker === w) showError('failed'); };
+    w.onmessageerror = () => { if (worker === w) showError('failed'); };
+    armWatchdog();
     w.postMessage({ type: 'analyze', samples }, [samples.buffer]);
   } catch (err) {
     showError(err instanceof AnalysisError ? err.code : 'failed');

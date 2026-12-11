@@ -13,15 +13,35 @@ function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
+// A file dropped anywhere in the window must never make the browser open it. On the drop
+// screen it starts analysis; on every other screen it is ignored.
+let windowDrop: ((file: File) => void) | null = null;
+let windowDropInstalled = false;
+function installWindowDrop(): void {
+  if (windowDropInstalled) return;
+  windowDropInstalled = true;
+  window.addEventListener('dragover', e => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = windowDrop ? 'copy' : 'none';
+  });
+  window.addEventListener('drop', e => {
+    e.preventDefault();
+    const f = e.dataTransfer?.files[0];
+    if (f && windowDrop) windowDrop(f);
+  });
+}
+
 export interface HomeHandlers { onFile(file: File): void }
 export function renderHome(root: HTMLElement, hl: HomeHandlers): void {
+  installWindowDrop();
+  windowDrop = f => hl.onFile(f);
   const input = h('input', { type: 'file', accept: 'audio/*,.mp3,.m4a,.wav', class: 'file-input' });
   input.addEventListener('change', () => { const f = input.files?.[0]; if (f) hl.onFile(f); });
   const zone = h('label', { class: 'drop' }, h('span', {}, 'Thả file nhạc vào đây hoặc bấm để chọn'), input);
   zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
   zone.addEventListener('dragleave', () => zone.classList.remove('over'));
   zone.addEventListener('drop', e => {
-    e.preventDefault(); zone.classList.remove('over');
+    e.preventDefault(); e.stopPropagation(); zone.classList.remove('over');
     const f = e.dataTransfer?.files[0]; if (f) hl.onFile(f);
   });
   root.replaceChildren(h('main', { class: 'screen' },
@@ -40,6 +60,7 @@ export type ProgressStage = keyof typeof STAGE_LABEL;
 
 export interface ProgressView { update(stage: ProgressStage, fraction: number): void }
 export function renderProgress(root: HTMLElement, fileName: string): ProgressView {
+  windowDrop = null;
   const bar = h('progress', { max: '1', value: '0' });
   const label = h('p', { class: 'stage' }, STAGE_LABEL.decode);
   root.replaceChildren(h('main', { class: 'screen' },
@@ -59,6 +80,7 @@ function button(text: string, onClick: () => void, cls = 'btn', extra: Record<st
 }
 
 export function renderError(root: HTMLElement, code: AnalysisErrorCode, onRetry: () => void): void {
+  windowDrop = null;
   root.replaceChildren(h('main', { class: 'screen' },
     h('h1', {}, 'EnChord'),
     h('p', { class: 'error', role: 'alert' }, ERROR_TEXT[code]),
@@ -84,6 +106,7 @@ export function transposeLabel(d: DisplayModel, t: number): string {
 export function renderResult(
   root: HTMLElement, title: string, d: DisplayModel, s: ViewState, hl: ResultHandlers,
 ): { copyButton: HTMLButtonElement } {
+  windowDrop = null;
   const capoRow = h('div', { class: 'row wrap' },
     button('Không capo', () => hl.onCapo(null), s.capo === null ? 'btn chip on' : 'btn chip'),
     ...d.capoOptions.map(o =>
