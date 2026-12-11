@@ -46,6 +46,15 @@ function majority(chords: ChordBeat[], from: number, to: number, beat: number): 
   return { chord: top.chord, beat, uncertain: unsure * 2 > to - from };
 }
 
+/** First beat index of every bar for `n` beats: a pickup bar [0, phase) when phase > 0, then every beatsPerBar. */
+export function barStarts(n: number, beatsPerBar: number, phase: number): number[] {
+  const starts: number[] = [];
+  if (phase > 0 && phase < n) starts.push(0);
+  for (let i = phase % beatsPerBar; i < n; i += beatsPerBar) starts.push(i);
+  if (starts.length === 0 && n > 0) starts.push(0);
+  return starts;
+}
+
 /**
  * Beats before `phase` form a short pickup bar, then one bar per `beatsPerBar` beats.
  * Each bar keeps the majority chord of its first half (ceil(n/2) beats) and second half,
@@ -59,11 +68,7 @@ export function groupBars(
   duration: number,
 ): Bar[] {
   const n = Math.min(beatTimes.length, chords.length);
-  const starts: number[] = [];
-  if (phase > 0 && phase < n) starts.push(0);
-  for (let i = phase % beatsPerBar; i < n; i += beatsPerBar) starts.push(i);
-  if (starts.length === 0 && n > 0) starts.push(0);
-
+  const starts = barStarts(n, beatsPerBar, phase);
   return starts.map((from, k) => {
     const to = k + 1 < starts.length ? starts[k + 1] : n;
     const len = to - from;

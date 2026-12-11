@@ -12,5 +12,25 @@ export const PARAMS = {
   weightThird: 1.0,
   weightFifth: 0.8,
   weightSeventh: 0.6,
-  // Task 6 adds: frameSize, hopSize, hpcp*, keyProfile, rhythmMethod
+  // Essentia feature extraction (Task 5)
+  rhythmMethod: 'degara', // RhythmExtractor2013 method
+  rhythmMinTempo: 40,
+  rhythmMaxTempo: 208,
+  keyProfile: 'edma', // KeyExtractor profileType
+  frameSize: 4096, // chroma frame (samples)
+  hopSize: 2048,
+  windowType: 'hann',
+  peaksMax: 60, // SpectralPeaks maxPeaks
+  peaksMinHz: 80,
+  peaksMaxHz: 5000,
+  hpcpSize: 12,
+  hpcpReferenceHz: 440,
+  hpcpNormalized: 'unitMax',
+  // Beatless detection: fewer than minBeats ticks, or an onset rate (Essentia OnsetRate, onsets/s)
+  // below minOnsetRate, means the ticks are spurious (degara emits a regular grid even on a drone:
+  // ~96 BPM on a sustained note) -> fixed grid of fallbackBeatSeconds with bpm = null.
+  minBeats: 8,
+  minOnsetRate: 0.5, // synthetic drone ~0.05/s, clicked progression ~2/s
+  fallbackBeatSeconds: 0.5,
+  minDurationSeconds: 5,
 };
