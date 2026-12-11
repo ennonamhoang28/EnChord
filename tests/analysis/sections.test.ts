@@ -53,5 +53,25 @@ describe('detectSections', () => {
     const s = detectSections(barsOf(names), energy(Array(names.length).fill(0.2)));
     expect(s.flatMap((x) => x.bars).map((b) => b.start)).toEqual(names.map((_, i) => i * 2));
   });
+  test('quiet intro then a loop: the loop is not the ending', () => {
+    const s = detectSections(barsOf([...I4, ...Array(8).fill(LOOP4).flat()]), energy([...lo4, ...Array(32).fill(0.2)]));
+    expect(s.map((x) => x.label)).toEqual(['Dạo đầu', 'Vòng hợp âm']);
+    expect(s.map((x) => x.bars.length)).toEqual([4, 32]);
+  });
+  test('leading N bars then a loop', () => {
+    const s = detectSections(barsOf([...Array(4).fill(null), ...Array(8).fill(LOOP4).flat()]), energy([...Array(4).fill(0), ...Array(32).fill(0.2)]));
+    expect(s[0].label).not.toBe('Vòng hợp âm');
+    expect(s[0].bars.length).toBe(4);
+    expect(s.at(-1)!.label).toBe('Vòng hợp âm');
+    expect(s.map((x) => x.label)).not.toContain('Kết');
+  });
+  test('A A B B with louder B: last group is the chorus, not the ending', () => {
+    const s = detectSections(barsOf([...A8, ...A8, ...B8, ...B8]), energy([...lo8, ...lo8, ...hi8, ...hi8]));
+    expect(s.map((x) => x.label)).toEqual(['Đoạn 1', 'Điệp khúc']);
+  });
+  test('loop then a distinct one-chunk ending', () => {
+    const s = detectSections(barsOf([...Array(8).fill(LOOP4).flat(), ...O4]), energy(Array(36).fill(0.2)));
+    expect(s.map((x) => x.label)).toEqual(['Vòng hợp âm', 'Kết']);
+  });
   test('empty', () => expect(detectSections([], [])).toEqual([]));
 });

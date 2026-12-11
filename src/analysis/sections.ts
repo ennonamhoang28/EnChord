@@ -87,22 +87,28 @@ export function detectSections(bars: Bar[], barEnergy: number[]): Section[] {
     else runs.push({ group: groupOf[i], from: c.from, to: c.to });
   });
 
-  const occurrences = leaders.map((_, g) => runs.filter((r) => r.group === g).length);
+  // repetition is counted per chunk ("cụm"), adjacent or not
+  const chunkCount = leaders.map((_, g) => groupOf.filter((x) => x === g).length);
   const energyOf = (from: number, to: number) => mean(barEnergy.slice(from, to));
   const groupEnergy = leaders.map((_, g) =>
     mean(runs.filter((r) => r.group === g).flatMap((r) => barEnergy.slice(r.from, r.to))),
   );
 
-  let chorus = -1;
-  for (let g = 0; g < leaders.length; g++)
-    if (occurrences[g] >= 2 && (chorus < 0 || groupEnergy[g] > groupEnergy[chorus])) chorus = g;
-
+  // intro / outro: a one-chunk group at the very start (quiet) / very end
   const labels: string[] = new Array(runs.length);
   const firstRun = runs[0];
   const lastRun = runs[runs.length - 1];
-  if (occurrences[firstRun.group] === 1 && energyOf(firstRun.from, firstRun.to) < INTRO_ENERGY * median(barEnergy.slice(0, n)))
+  if (chunkCount[firstRun.group] === 1 && energyOf(firstRun.from, firstRun.to) < INTRO_ENERGY * median(barEnergy.slice(0, n)))
     labels[0] = 'Dạo đầu';
-  if (runs.length > 1 && occurrences[lastRun.group] === 1) labels[runs.length - 1] = 'Kết';
+  if (runs.length > 1 && chunkCount[lastRun.group] === 1) labels[runs.length - 1] = 'Kết';
+
+  // with intro/outro set aside, a single remaining group is the song's loop
+  const rest = new Set(runs.filter((_, i) => !labels[i]).map((r) => r.group));
+  if (rest.size === 1) runs.forEach((_, i) => (labels[i] ??= 'Vòng hợp âm'));
+
+  let chorus = -1;
+  for (let g = 0; g < leaders.length; g++)
+    if (chunkCount[g] >= 2 && (chorus < 0 || groupEnergy[g] > groupEnergy[chorus])) chorus = g;
 
   const numbers = new Map<number, number>();
   runs.forEach((r, i) => {
