@@ -1,7 +1,7 @@
 // Every tunable constant lives here (Task 7 tunes this file).
 export const PARAMS = {
-  seventhPenalty: 0.06, // subtracted from cosine score of 7 and m7
-  keyBonus: 0.03, // added for chords diatonic to the key
+  seventhPenalty: 0.05, // subtracted from cosine score of 7 and m7 (Task 7: 0.06 -> 0.05)
+  keyBonus: 0.035, // added for chords diatonic to the key (Task 7: 0.03 -> 0.035; 0.045+ hurts)
   selfTransition: 0.9, // probability of keeping the chord on the next beat
   emissionSharpness: 10, // emission log = sharpness * score (brief said 20, but then the brief's blip test fails: switch cost 2*6.07 < 20*0.83)
   silenceEnergy: 0.01, // beat RMS below this -> N
@@ -16,7 +16,7 @@ export const PARAMS = {
   rhythmMethod: 'degara', // RhythmExtractor2013 method
   rhythmMinTempo: 40,
   rhythmMaxTempo: 208,
-  keyProfile: 'edma', // KeyExtractor profileType
+  keyProfile: 'temperley', // KeyExtractor profileType (Task 7: edma gave Eb for an Ab song, temperley/bgate/shaath right on both)
   frameSize: 4096, // chroma frame (samples)
   hopSize: 2048,
   windowType: 'hann',

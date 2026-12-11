@@ -1,0 +1,9 @@
+G # sheet key; sheet says capo 1, so the recording sounds in Ab (expect bestShift = 1)
+# Source: https://hopamchuan.com/song/84306/luon-hang-yeu-anh/hnamenno_28 (chord names only, no lyrics).
+# The sheet has no section headings; labels below are inferred from the blank-line blocks.
+Verse 1: G Em Am D G Em Am D
+Chorus 1: G Em Am D G Em Am D D G
+Interlude: Em Am D
+Verse 2: G Em Am D G Em Am D
+Chorus 2: G Em Am D G Em Am D G Em Am D
+Chorus 3: G Em Am D G Em Am D D G

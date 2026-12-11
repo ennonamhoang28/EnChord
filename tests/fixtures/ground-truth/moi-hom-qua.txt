@@ -1,0 +1,14 @@
+G # sheet key; owner's note: original key Ab, capo 1 playing G shapes (expect bestShift = 1)
+# Source: https://hopamchuan.com/song/85547/moi-hom-qua/hnamenno_28 (chord names only, no lyrics).
+# The sheet has no section headings; labels below are inferred from the song structure.
+Chorus 1: Cmaj7 G/B Bm7 Em7 Dm7 Am7 D Cmaj7 B7 Em7 Cmaj7 Bm7 Am7
+Interlude 1: Cmaj7 G/B Am7 Cmaj7 G/B Am7
+Verse 1: Cmaj7 Gmaj7 Em7 Am7 Bm7 Em7 Em7 Am7 G Em7 Am7 D G
+Pre-chorus 1: Em7 D Am7 G Em7 A7 D7
+Chorus 2: Cmaj7 G/B Bm7 Em7 Dm7 Am7 D Cmaj7 B7 Em7 Cmaj7 Bm7 Am7 Bm7 Cmaj7
+Interlude 2: Cmaj7 G/B Am7 Bm7 Cmaj7 Bm7 Am7
+Verse 2: Em7 Am7 D G Em7 Am7 D Bm7 Em7 Am7 D7 G Em7 A7 D G
+Pre-chorus 2: Em7 D Am7 G Em7 A7 D7
+Chorus 3: Cmaj7 G/B Bm7 Em7 Dm7 Am7 D Cmaj7 B7 Em7 Cmaj7 Bm7 Am7
+Bridge: Cmaj7 Bm7 Em7 Cmaj7 G/B Am7
+Outro: Am7 G D7 Em7 Cmaj7 Cmaj7 Bm7
