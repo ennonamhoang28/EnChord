@@ -37,8 +37,14 @@ function table(key: Key): string[] {
   return NEUTRAL;
 }
 
+// Borrowed scale degrees b3, b6, b7 (bIII, bVI, bVII) above a major tonic read as flats
+// (G major: Bb, Eb, F — not A#, D#), whatever the key's own table says.
+const FLAT_DEGREES = new Set([3, 8, 10]);
+
 export function spellPc(pc: PitchClass, key: Key): string {
-  return table(key)[mod12(pc)];
+  const p = mod12(pc);
+  if (key.mode === 'major' && FLAT_DEGREES.has(mod12(p - key.tonic))) return FLAT[p];
+  return table(key)[p];
 }
 
 export function chordSymbol(chord: Chord | null, key: Key): string {
