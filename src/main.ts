@@ -60,6 +60,7 @@ function showResult() {
         setTimeout(() => { ui.copyButton.textContent = 'Chép'; }, 1500);
       } catch {
         ui.copyButton.textContent = 'Không chép được';
+        setTimeout(() => { ui.copyButton.textContent = 'Chép'; }, 2000);
       }
     },
     onAnother: showHome,
@@ -69,7 +70,7 @@ function showResult() {
 // Overall progress: decoding takes the first 10%, the worker's 0..1 fills the rest.
 async function start(file: File) {
   stopWorker();
-  title = file.name.replace(/\.[^.]+$/, '');
+  title = file.name.replace(/\.[^.]+$/, '').trim() || 'EnChord';
   view = INITIAL_VIEW;
   const prog = renderProgress(root, file.name);
   try {

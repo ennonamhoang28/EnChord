@@ -101,7 +101,7 @@ export function renderResult(
     h('div', { class: 'grid' }, ...sec.bars.map(b => {
       const cell = h('div', { class: b.labels.length > 1 ? 'bar split' : 'bar', 'data-bar': String(b.index) });
       b.labels.forEach((l, i) => {
-        const c = h('span', { class: b.uncertain[i] ? 'chord unsure' : 'chord' }, l);
+        const c = h('span', { class: ['chord', b.uncertain[i] ? 'unsure' : '', l.length > 3 ? 'long' : ''].filter(Boolean).join(' ') }, l);
         if (b.uncertain[i]) c.append(h('sup', {}, '?'));
         cell.append(c);
       });
