@@ -7,13 +7,15 @@ export interface ViewState { transpose: number; capo: number | null; showSoundin
 export const INITIAL_VIEW: ViewState = { transpose: 0, capo: null, showSounding: false };
 
 export function setTranspose(s: ViewState, t: number): ViewState {
-  return { ...s, transpose: Math.max(-11, Math.min(11, Math.round(t))), capo: null };
+  return { ...s, transpose: Math.max(-11, Math.min(11, Math.round(t))), capo: null, showSounding: false };
 }
 
 export interface DisplayBar { index: number; start: number; end: number; labels: string[]; uncertain: boolean[] }
 export interface DisplaySection { label: string; bars: DisplayBar[] }
 export interface DisplayModel {
   headerLine: string;
+  /** Key symbol of the capo shape key (e.g. 'G'), or null without capo. */
+  shapeKeySymbol: string | null;
   originalKeyName: string;
   keyName: string;
   bpmText: string;
@@ -51,6 +53,7 @@ export function buildDisplay(r: AnalysisResult, s: ViewState): DisplayModel {
 
   return {
     headerLine,
+    shapeKeySymbol: capo !== null ? keySymbol(shapeKey) : null,
     originalKeyName: keyNameVi(r.key),
     keyName: keyNameVi(soundingKey),
     bpmText: r.bpm === null ? '–' : `${r.bpm} BPM`,

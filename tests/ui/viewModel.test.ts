@@ -29,6 +29,8 @@ describe('viewModel', () => {
   });
   test('changing transpose clears capo and clamps', () => {
     expect(setTranspose({ transpose: 0, capo: 3, showSounding: false }, 1).capo).toBeNull();
+    expect(setTranspose({ transpose: 0, capo: 3, showSounding: true }, 1)).toEqual(
+      { transpose: 1, capo: null, showSounding: false });
     expect(setTranspose(INITIAL_VIEW, 20).transpose).toBe(11);
     expect(setTranspose(INITIAL_VIEW, -20).transpose).toBe(-11);
   });
